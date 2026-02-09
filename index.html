@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spelling Tilt Challenge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        #game-container {
+            text-align: center;
+            width: 90%;
+            max-width: 1000px;
+        }
+        .header {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .options-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            width: 40%;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            font-size: 3.5rem;
+            font-weight: bold;
+            transition: transform 0.3s ease, border 0.3s ease;
+            border: 8px solid transparent;
+        }
+        /* Visual cues for Tilting */
+        .tilt-left { transform: rotate(-5deg) translateY(-20px); border-color: #3498db; }
+        .tilt-right { transform: rotate(5deg) translateY(-20px); border-color: #e67e22; }
+        
+        .correct { background-color: #2ecc71 !important; color: white; }
+        .incorrect { background-color: #e74c3c !important; color: white; }
+
+        .controls { margin-top: 40px; }
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.8; }
+        #progress { margin-bottom: 10px; font-size: 1.2rem; color: #666; }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="progress">Question 1 of 32</div>
+        <div class="header">Tilt Left for A, Tilt Right for B!</div>
+        
+        <div class="options-container">
+            <div id="cardA" class="card">A</div>
+            <div id="cardB" class="card">B</div>
+        </div>
+
+        <div class="controls">
+            <button id="revealBtn">Show Correct Answer</button>
+            <button id="nextBtn" style="display:none;">Next Question</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { a: "Monday", b: "Munday", correct: "A" },
+            { a: "Tuesday", b: "Teusday", correct: "A" },
+            { a: "Wendsday", b: "Wednesday", correct: "B" },
+            { a: "Thursday", b: "Thrusday", correct: "A" },
+            { a: "Fryday", b: "Friday", correct: "B" },
+            { a: "Saturday", b: "Saterday", correct: "A" },
+            { a: "Sunday", b: "Sundae", correct: "A" },
+            { a: "monday", b: "Monday", correct: "B" },
+            { a: "Tusday", b: "Tuesday", correct: "B" },
+            { a: "Wednesday", b: "Wedensday", correct: "A" },
+            { a: "Thursdae", b: "Thursday", correct: "B" },
+            { a: "Friday", b: "Frieday", correct: "A" },
+            { a: "Saturdae", b: "Saturday", correct: "B" },
+            { a: "Sunday", b: "Senday", correct: "A" },
+            { a: "Moanday", b: "Monday", correct: "B" },
+            { a: "Tuesday", b: "Tuseday", correct: "A" },
+            { a: "Wenesday", b: "Wednesday", correct: "B" },
+            { a: "Thursday", b: "Thersday", correct: "A" },
+            { a: "Friday", b: "Fridy", correct: "A" },
+            { a: "Satarday", b: "Saturday", correct: "B" },
+            { a: "Sunday", b: "Sunnday", correct: "A" },
+            { a: "Monday", b: "Monnday", correct: "A" },
+            { a: "Tueasday", b: "Tuesday", correct: "B" },
+            { a: "Wednesday", b: "Wendseday", correct: "A" },
+            { a: "Thursday", b: "Thurday", correct: "A" },
+            { a: "Friday", b: "Fraday", correct: "A" },
+            { a: "Saterday", b: "Saturday", correct: "B" },
+            { a: "Sunday", b: "Sundy", correct: "A" },
+            { a: "Monndy", b: "Monday", correct: "B" },
+            { a: "Tuesday", b: "Toosday", correct: "A" },
+            { a: "Wednsday", b: "Wednesday", correct: "B" },
+            { a: "Thursday", b: "Thurdsay", correct: "A" }
+        ];
+
+        let currentIdx = 0;
+        const cardA = document.getElementById('cardA');
+        const cardB = document.getElementById('cardB');
+        const revealBtn = document.getElementById('revealBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progress = document.getElementById('progress');
+
+        function loadQuestion() {
+            const q = questions[currentIdx];
+            progress.innerText = `Question ${currentIdx + 1} of ${questions.length}`;
+            cardA.innerText = q.a;
+            cardB.innerText = q.b;
+            
+            // Reset styles
+            cardA.className = 'card tilt-left';
+            cardB.className = 'card tilt-right';
+            revealBtn.style.display = 'inline-block';
+            nextBtn.style.display = 'none';
+        }
+
+        revealBtn.addEventListener('click', () => {
+            const q = questions[currentIdx];
+            if (q.correct === 'A') {
+                cardA.classList.add('correct');
+                cardB.classList.add('incorrect');
+            } else {
+                cardA.classList.add('incorrect');
+                cardB.classList.add('correct');
+            }
+            revealBtn.style.display = 'none';
+            nextBtn.style.display = 'inline-block';
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentIdx++;
+            if (currentIdx < questions.length) {
+                loadQuestion();
+            } else {
+                document.getElementById('game-container').innerHTML = "<h1>Excellent Work!</h1><p>You've mastered the days of the week.</p>";
+            }
+        });
+
+        loadQuestion();
+    </script>
+</body>
+</html>
